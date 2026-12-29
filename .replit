@@ -1,7 +1,31 @@
-modules = ["python-3.11", "web"]
+modules = ["python-3.11", "web", "nodejs-26"]
 
 [nix]
 channel = "stable-25_05"
 
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Open WebUI mobile preview"
+
+[[workflows.workflow]]
+name = "Open WebUI mobile preview"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd mobile && npm run web"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
