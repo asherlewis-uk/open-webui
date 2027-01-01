@@ -37,7 +37,8 @@
 		getChatListByTagName,
 		markChatUnreadById,
 		updateChatById,
-		updateChatFolderIdById
+		updateChatFolderIdById,
+		toggleChatPinnedStatusById
 	} from '$lib/apis/chats';
 	import {
 		activeChatTabId,
@@ -398,6 +399,37 @@
 	};
 
 	let archiving = false;
+	let swipeStartX = 0;
+	let swipeDelta = 0;
+	let swiped = false;
+
+	const handleSwipeStart = (event: TouchEvent) => {
+		if (!$mobile || selecting || confirmEdit) return;
+		swipeStartX = event.touches[0]?.clientX ?? 0;
+		swipeDelta = 0;
+	};
+
+	const handleSwipeMove = (event: TouchEvent) => {
+		if (!$mobile || selecting || confirmEdit) return;
+		swipeDelta = (event.touches[0]?.clientX ?? swipeStartX) - swipeStartX;
+	};
+
+	const handleSwipeEnd = () => {
+		if (!$mobile) return;
+		swiped = swipeDelta < -48;
+		swipeDelta = 0;
+	};
+
+	const pinChatHandler = async () => {
+		try {
+			await toggleChatPinnedStatusById(getAccessToken(), id);
+			await refreshAfterChange(null, true);
+			swiped = false;
+		} catch (error) {
+			console.error('Error pinning chat:', error);
+			toast.error($i18n.t('Failed to pin chat.'));
+		}
+	};
 
 	const archiveChatHandler = async (id) => {
 		if (archiving) return;
@@ -739,21 +771,62 @@
 	data-sidebar-chat-id={id}
 	data-sidebar-chat-readonly={readonly}
 	bind:this={itemElement}
-	class=" w-full {className} relative group"
-	draggable={!confirmEdit && (!readonly || canMove) && !selecting}
-	on:mouseenter={() => {
-		mouseOver = true;
-	}}
-	on:mouseleave={() => {
-		mouseOver = false;
-	}}
-	on:focusin={() => {
-		focusWithin = true;
-	}}
-	on:focusout={() => {
-		focusWithin = false;
-	}}
+	class="ow-swipe-shell w-full {className} relative group"
+	on:touchstart={handleSwipeStart}
+	on:touchmove={handleSwipeMove}
+	on:touchend={handleSwipeEnd}
 >
+	{#if $mobile && !readonly && !selecting}
+		<div class="ow-swipe-actions" aria-hidden={!swiped}>
+			<button
+				type="button"
+				class="ow-swipe-btn is-pin"
+				aria-label={$i18n.t('Pin')}
+				on:click|stopPropagation={pinChatHandler}
+			>
+				{$i18n.t('Pin')}
+			</button>
+			{#if $visibleControls['chat.archive']}
+				<button
+					type="button"
+					class="ow-swipe-btn is-arch"
+					aria-label={archived ? $i18n.t('Unarchive') : $i18n.t('Archive')}
+					on:click|stopPropagation={() => archiveChatHandler(id)}
+				>
+					{$i18n.t('Archive')}
+				</button>
+			{/if}
+			{#if $user?.role === 'admin' || ($user?.permissions?.chat?.delete ?? true)}
+				<button
+					type="button"
+					class="ow-swipe-btn is-del"
+					aria-label={$i18n.t('Delete')}
+					on:click|stopPropagation={() => {
+						showDeleteConfirm = true;
+						swiped = false;
+					}}
+				>
+					{$i18n.t('Delete')}
+				</button>
+			{/if}
+		</div>
+	{/if}
+	<div
+		class="ow-swipe-row {swiped ? 'is-swiped' : ''}"
+		draggable={!confirmEdit && (!readonly || canMove) && !selecting}
+		on:mouseenter={() => {
+			mouseOver = true;
+		}}
+		on:mouseleave={() => {
+			mouseOver = false;
+		}}
+		on:focusin={() => {
+			focusWithin = true;
+		}}
+		on:focusout={() => {
+			focusWithin = false;
+		}}
+	>
 	{#if confirmEdit}
 		<div
 			id="sidebar-chat-item"
@@ -1008,4 +1081,5 @@
 			{/if}
 		</div>
 	{/if}
+	</div>
 </div>
