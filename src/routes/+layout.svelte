@@ -64,6 +64,7 @@
 
 	import '../tailwind.css';
 	import '../app.css';
+	import '$lib/styles/metal.css';
 	import 'tippy.js/dist/tippy.css';
 
 	import { getBackendConfig, getModels, getVersion } from '$lib/apis';
@@ -1369,6 +1370,8 @@
 		crossorigin="use-credentials"
 	/>
 </svelte:head>
+
+<div class="ow-thermal-field" aria-hidden="true"></div>
 
 <a
 	href="#main-content"

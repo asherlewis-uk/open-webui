@@ -1,0 +1,12 @@
+/* Theme hook: Obsidian / Orchid / Volt tokens for the installed app shell. */
+:root {
+	--obsidian-950: #040101;
+	--orchid-400: #e090c0;
+	--volt: #eeff41;
+	--ink: #faf6f6;
+}
+
+html.dark {
+	--app-bg: #040101;
+	--app-fg: #faf6f6;
+}
