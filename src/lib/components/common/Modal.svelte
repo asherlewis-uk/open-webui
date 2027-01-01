@@ -16,6 +16,17 @@
 	export let autofocus = false;
 	const requestClose = () => (onRequestClose ? onRequestClose() : (show = false));
 
+	const detentForSize = (value: string) => {
+		if (value === 'xs' || value === 'sm') return 'peek';
+		if (value === 'md' || value === 'lg') return 'half';
+		return 'full';
+	};
+	let detent = detentForSize(size);
+	$: if (show) detent = detentForSize(size);
+	const cycleDetent = () => {
+		detent = detent === 'peek' ? 'half' : detent === 'half' ? 'full' : 'peek';
+	};
+
 	let backdropClick = false;
 	let modalElement: HTMLDivElement | null = null;
 	let previousOverflow: string | null = null;
@@ -182,7 +193,8 @@
 		aria-label={ariaLabel}
 		role="dialog"
 		tabindex="-1"
-		class="modal fixed top-0 end-0 start-0 bottom-0 bg-base-1000/45 dark:bg-base-1000/60 w-full h-screen max-h-[100dvh] {containerClassName}  flex justify-center z-9999 overflow-y-auto overscroll-contain"
+		class="modal ow-sheet fixed top-0 end-0 start-0 bottom-0 bg-base-1000/45 dark:bg-base-1000/60 w-full h-screen max-h-[100dvh] {containerClassName}  flex justify-center z-9999 overflow-y-auto overscroll-contain"
+		data-detent={$mobile ? detent : undefined}
 		style="scrollbar-gutter: stable;"
 		in:fade|global={{ duration: 10 }}
 		on:mousedown|capture={(e) => {
@@ -206,6 +218,14 @@
 				e.stopPropagation();
 			}}
 		>
+			{#if $mobile}
+				<button
+					type="button"
+					class="ow-sheet-handle"
+					aria-label="Resize sheet"
+					on:click={cycleDetent}
+				></button>
+			{/if}
 			<slot />
 		</div>
 	</div>

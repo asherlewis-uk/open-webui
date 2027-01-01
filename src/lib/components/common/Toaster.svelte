@@ -13,7 +13,7 @@
 		| 'bottom-left'
 		| 'bottom-right'
 		| 'top-center'
-		| 'bottom-center' = 'top-right';
+		| 'bottom-center' = 'top-center';
 	export let closeButton = true;
 
 	// svelte-sonner's stylesheet is unlayered, so it beats Tailwind's utilities unless they are important.
