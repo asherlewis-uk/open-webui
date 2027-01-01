@@ -854,6 +854,7 @@
 	onRequestClose={close}
 >
 	<nav
+		data-ow-surface="settings"
 		id="settings-tabs-container"
 		class="relative shrink-0 min-w-0 md:min-h-0 flex flex-col border-b md:border-b-0 md:border-e border-base-50 dark:border-base-850/30 md:bg-base-50 md:dark:bg-base-950 md:w-[var(--sidebar-width)]"
 		style="--sidebar-width: {$sidebarWidth}px"

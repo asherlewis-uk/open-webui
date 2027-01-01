@@ -402,7 +402,7 @@
 		}}
 	/>
 
-	<div bind:this={listElement} class="space-y-0">
+	<div bind:this={listElement} class="space-y-0" data-ow-surface="tools">
 		<div class="flex h-8 w-full items-center gap-2 pb-1">
 			<div class="sr-only" aria-live="polite" aria-atomic="true">
 				{#if hasFilters && tools !== null}

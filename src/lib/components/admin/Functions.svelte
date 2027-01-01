@@ -462,7 +462,7 @@
 			}}
 		/>
 
-		<div bind:this={listElement} class="space-y-1">
+		<div bind:this={listElement} class="space-y-1" data-ow-surface="tools">
 			<div class="flex h-8 flex-1 items-center w-full gap-2">
 				<div class="flex min-w-0 flex-1">
 					<div class=" self-center ms-1 me-3">

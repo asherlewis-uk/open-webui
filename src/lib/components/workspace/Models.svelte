@@ -592,7 +592,7 @@
 		}}
 	/>
 
-	<div bind:this={listElement} class="space-y-0">
+	<div bind:this={listElement} class="space-y-0" data-ow-surface="models">
 		<div class="flex h-8 flex-1 items-center w-full gap-2 pb-1">
 			<div class="sr-only" aria-live="polite" aria-atomic="true">
 				{#if hasFilters && total !== null}

@@ -92,6 +92,7 @@
 
 {#if loaded && allowed}
 	<div
+		data-ow-surface="notes"
 		class="flex flex-1 min-w-0 w-full h-full max-h-full transition-width duration-200 ease-in-out {$showSidebar &&
 		!pageTab
 			? 'md:max-w-[calc(100%-var(--sidebar-width))]'
