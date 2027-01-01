@@ -106,6 +106,7 @@
 	import FileItem from '../common/FileItem.svelte';
 	import Image from '../common/Image.svelte';
 	import Spinner from '../common/Spinner.svelte';
+	import WaitStatus from '../common/WaitStatus.svelte';
 
 	import XMark from '../icons/XMark.svelte';
 	import GlobeAlt from '../icons/GlobeAlt.svelte';
@@ -190,6 +191,25 @@
 
 	export let autoScroll = false;
 	export let generating = false;
+	let generatingStartedAt = 0;
+	let generatingElapsed = 0;
+	let generatingTimer: ReturnType<typeof setInterval> | null = null;
+	$: if (generating) {
+		if (!generatingStartedAt) {
+			generatingStartedAt = Date.now();
+			generatingElapsed = 0;
+			generatingTimer = setInterval(() => {
+				generatingElapsed = Date.now() - generatingStartedAt;
+			}, 200);
+		}
+	} else if (generatingStartedAt) {
+		if (generatingTimer) clearInterval(generatingTimer);
+		generatingTimer = null;
+		generatingStartedAt = 0;
+		generatingElapsed = 0;
+	}
+	$: composerStreaming = generating;
+	$: composerBeaming = generating && generatingElapsed > 3000;
 	export let streaming = false;
 
 	export let atSelectedModel: Model | undefined = undefined;
@@ -2289,11 +2309,15 @@
 							</div>
 						{/if}
 
+						<WaitStatus active={generating} label={$i18n.t('Generating...')} />
+
 						<div
 							id={inputId === 'chat-input' ? 'message-input-container' : `${inputId}-wrapper`}
 							data-composer-id={inputId}
 							inert={disabled && !isActive}
-							class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border {$temporary
+							class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border {composerStreaming
+								? 'is-streaming'
+								: ''} {composerBeaming ? 'is-beaming' : ''} {$temporary
 								? 'border-dashed border-base-300/70 dark:border-base-700/70'
 								: ' border-base-200/60 dark:border-base-800/40'} {($settings?.highContrastMode ??
 							false)

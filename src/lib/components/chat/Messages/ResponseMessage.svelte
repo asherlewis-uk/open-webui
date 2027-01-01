@@ -73,6 +73,7 @@
 	import OutputEditView from './OutputEditView.svelte';
 	import { getOutputText, replaceOutputMessageText, type OutputItem } from './structuredOutput';
 	import { getChatContext } from '$lib/components/chat/context';
+	import WaitStatus from '$lib/components/common/WaitStatus.svelte';
 
 	const { audioQueue, models } = getChatContext();
 
@@ -801,6 +802,8 @@
 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}
 							<StatusHistory statusHistory={message?.statusHistory} />
 						{/if}
+
+						<WaitStatus active={!message.done && !message.error} label={$i18n.t('Generating...')} />
 
 						{#if message?.files && message.files?.filter( (f) => ['image', 'video', 'file'].includes(f.type) ).length > 0}
 							<div class="my-1 w-full flex overflow-x-auto gap-2 flex-wrap">
